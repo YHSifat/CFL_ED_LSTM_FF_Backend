@@ -105,6 +105,7 @@ drop function if exists comparison_skill(text);
 drop function if exists comparison_issues(text);
 drop function if exists horizon_performance(text, int, date, date);
 drop function if exists horizon_skill(text, date, date);
+drop function if exists horizon_last_day(text);
 drop view if exists forecast_steps cascade;
 drop view if exists forecast_comparison, forecast_vs_observed, station_status, latest_forecasts, daily_wl cascade;
 
@@ -253,6 +254,19 @@ language sql stable as $$
   from s group by step order by step;
 $$;
 
+-- Latest day with a reading that one of our forecasts can be scored against
+-- (null station = any station). The performance page moves its 15-day window
+-- back to end here when the station has stopped reporting.
+create function horizon_last_day(p_station text)
+returns date
+language sql stable as $$
+  select (o.obs_time at time zone 'Asia/Dhaka')::date from observed_wl o
+  where (p_station is null or o.station_id = p_station)
+    and exists (select 1 from forecasts f
+                where f.source = 'ours' and f.station_id = o.station_id and f.target_time = o.obs_time)
+  order by o.obs_time desc limit 1;
+$$;
+
 create function forecast_skill(p_station text, p_from date, p_to date)
 returns table (source text, lead_days smallint, n bigint, mae real, rmse real, bias real)
 language sql stable as $$
@@ -299,5 +313,6 @@ grant select on stations, rf_stations, observed_wl, observed_rf, forecasts,
 revoke all on engine_runs from anon, authenticated;
 grant execute on function forecast_skill(text, date, date), data_stamp() to anon, authenticated;
 grant execute on function comparison_skill(text), comparison_issues(text) to anon, authenticated;
-grant execute on function horizon_performance(text, int, date, date), horizon_skill(text, date, date)
+grant execute on function horizon_performance(text, int, date, date), horizon_skill(text, date, date),
+                           horizon_last_day(text)
   to anon, authenticated;

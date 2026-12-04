@@ -39,7 +39,8 @@ All code is in `flood-engine/`; see @README.md for setup and the frontend querie
 - `forecast_comparison` view pairs ours and FFWC's at the same station/issue day/target time;
   `comparison_skill()` and `comparison_issues()` aggregate it for the site (avoids the 1000-row API cap).
 - `forecast_steps` view numbers our forecast rows by step (1 = next day 06:00 ... 75); `horizon_performance()`
-  and `horizon_skill()` feed the site's performance page. Website horizons map to steps 1/2/4/5/15/35/75.
+  and `horizon_skill()` feed the site's performance page; `horizon_last_day()` gives the latest scored day
+  so the page can fall back to it when a station has stopped reporting. Website horizons map to steps 1/2/4/5/15/35/75.
 - `daily_wl` view = mean of the day's readings. It must match how the model's training data defined daily WL.
 
 ## FFWC API (endpoints the ffwc.gov.bd site itself calls)

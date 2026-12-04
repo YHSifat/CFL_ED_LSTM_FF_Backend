@@ -206,6 +206,7 @@ await sb.rpc('comparison_skill', { p_station: id });   // null = all stations
 // performance per horizon (step 1 = next day 06:00, 5 = 1 day, 75 = 15 days)
 await sb.rpc('horizon_performance', { p_station: id, p_step: 5, p_from: '2026-10-16', p_to: '2026-10-30' });
 await sb.rpc('horizon_skill', { p_station: id, p_from: '2026-10-16', p_to: '2026-10-30' });   // null = all
+await sb.rpc('horizon_last_day', { p_station: id });   // latest scored day; window falls back to it
 ```
 
 ## Free-tier notes
